@@ -4,7 +4,8 @@
 Type an airport code, receive a friendly, readable weather report.
 
 ## Status
-First version working, now with a redesigned interface.
+First version complete: redesigned interface and metric units. Publishing to
+GitHub is in progress.
 
 | # | Task | Status |
 |---|------|--------|
@@ -18,6 +19,9 @@ First version working, now with a redesigned interface.
 | 8 | README | Done |
 | 9 | Professional UI redesign | Done |
 | 10 | Switch to metric units | Done |
+| 11 | Git repository and initial commit | Done |
+| 12 | Comments in `app.py` and README for GitHub | Done |
+| 13 | Publish to GitHub (`METAR_WEB_APP`) | In progress |
 
 ## Log
 
@@ -49,9 +53,18 @@ First version working, now with a redesigned interface.
 - Added `daylight.py` (sun or moon icon) and tests for the new features: 96 passed.
 - Checked screenshots (desktop, dark mode, mobile) and fixed a gap in the
   detail cards and the headline wrapping.
+- Switched all readings to metric (°C, km/h, km or m, hPa): 102 tests passed,
+  and 4,997 live reports produced no imperial units.
 
 ### 2026-12-01
 - Created the Git repository and made the initial commit.
+- Preparing a public release: added comments and docstrings to `app.py` and
+  rewrote `README.md` with installation and usage instructions for GitHub.
+- Confirmed `app.py` behaves as before (only comments and docstrings changed).
+- Tested the install steps on clean copies with Python 3.9.6 and 3.13.9 on
+  macOS: 102 tests passed on both. Windows and Linux steps are untested.
+- Set the README clone address to `DeepCloudmosphere/METAR_WEB_APP`.
+- Open: choose a license.
 
 ## Decisions
 - Decode the raw METAR text ourselves; use the JSON only to get the raw text,
