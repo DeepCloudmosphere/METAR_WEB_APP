@@ -4,8 +4,8 @@
 Type an airport code, receive a friendly, readable weather report.
 
 ## Status
-First version complete: redesigned interface and metric units. Publishing to
-GitHub is in progress.
+First version complete (redesigned interface, metric units) and published to
+<https://github.com/DeepCloudmosphere/METAR_WEB_APP>.
 
 | # | Task | Status |
 |---|------|--------|
@@ -21,7 +21,7 @@ GitHub is in progress.
 | 10 | Switch to metric units | Done |
 | 11 | Git repository and initial commit | Done |
 | 12 | Comments in `app.py` and README for GitHub | Done |
-| 13 | Publish to GitHub (`METAR_WEB_APP`) | In progress |
+| 13 | Publish to GitHub (`METAR_WEB_APP`) | Done |
 
 ## Log
 
@@ -64,6 +64,7 @@ GitHub is in progress.
 - Tested the install steps on clean copies with Python 3.9.6 and 3.13.9 on
   macOS: 102 tests passed on both. Windows and Linux steps are untested.
 - Set the README clone address to `DeepCloudmosphere/METAR_WEB_APP`.
+- Created the `METAR_WEB_APP` repository on GitHub and pushed `main`.
 - Open: choose a license.
 
 ## Decisions
