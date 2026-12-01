@@ -65,6 +65,8 @@ First version complete (redesigned interface, metric units) and published to
   macOS: 102 tests passed on both. Windows and Linux steps are untested.
 - Set the README clone address to `DeepCloudmosphere/METAR_WEB_APP`.
 - Created the `METAR_WEB_APP` repository on GitHub and pushed `main`.
+- Removed co-author lines from the commit messages and force-pushed `main`.
+  File contents were unchanged.
 - Open: choose a license.
 
 ## Decisions
