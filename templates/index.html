@@ -1,0 +1,116 @@
+{% from "_icons.html" import icon, logo %}
+{% set airports = [
+  ("KMCI", "Kansas City", "United States"),
+  ("KJFK", "New York", "United States"),
+  ("KSFO", "San Francisco", "United States"),
+  ("EGLL", "London", "United Kingdom"),
+  ("RJTT", "Tokyo", "Japan"),
+  ("YSSY", "Sydney", "Australia"),
+] %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Type an airport code and read the current weather in plain English.">
+  <title>{% if report %}{{ observation.code }} weather · METAR Reader{% else %}METAR Reader · Airport weather in plain English{% endif %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a class="brand" href="{{ url_for('index') }}">{{ logo() }} <span>METAR Reader</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('index') }}#how-it-works">How it works</a>
+        <a href="{{ url_for('index') }}#airports">Airports</a>
+        <a href="https://aviationweather.gov/" rel="noopener">Data source</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero {% if report %}compact{% endif %}">
+    <div class="container narrow">
+      {% if not report %}
+        <h1>Airport weather, in plain English.</h1>
+        <p class="lead">Enter an airport code and we translate the latest METAR report into something anyone can read.</p>
+      {% endif %}
+
+      <form class="search" action="{{ url_for('index') }}" method="get" role="search">
+        <label class="sr-only" for="code">Airport code</label>
+        {{ icon("search") }}
+        <input id="code" name="code" value="{{ query }}" placeholder="Airport code, e.g. KMCI"
+               minlength="3" maxlength="4" required autocomplete="off"
+               autocapitalize="characters" spellcheck="false"
+               {% if not report %}autofocus{% endif %}>
+        <button type="submit">Get weather</button>
+      </form>
+
+      <p class="chips">
+        <span>Popular:</span>
+        {% for code, city, country in airports[:4] %}
+          <a href="{{ url_for('index', code=code) }}">{{ city }}</a>
+        {% endfor %}
+      </p>
+
+      {% if error %}
+        <p class="alert error" role="alert">{{ error }}</p>
+      {% endif %}
+    </div>
+  </header>
+
+  <main>
+    {% if report %}
+      {% include "_report.html" %}
+    {% else %}
+      <section class="section" id="how-it-works">
+        <div class="container">
+          <h2>How it works</h2>
+          <p class="section-lead">From pilot shorthand to a clear answer in three steps.</p>
+          <ol class="steps">
+            <li><h3>Enter a code</h3><p>Use a 4-letter airport code such as EGLL. For the continental US, 3 letters like MCI work too.</p></li>
+            <li><h3>We fetch the report</h3><p>The latest METAR comes straight from aviationweather.gov.</p></li>
+            <li><h3>Read it in English</h3><p>Temperature, wind, sky and visibility, explained without the jargon.</p></li>
+          </ol>
+
+          <div class="example">
+            <div>
+              <span class="tag">The raw METAR</span>
+              <code>KMCI 300653Z 22006KT 10SM CLR M01/M02 A3008</code>
+            </div>
+            <span class="arrow" aria-hidden="true">→</span>
+            <div>
+              <span class="tag">What you read</span>
+              <p>Clear skies, -1°C, light wind from the southwest at 11 km/h.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="airports">
+        <div class="container">
+          <h2>Popular airports</h2>
+          <p class="section-lead">Pick one to see its current weather.</p>
+          <div class="airport-grid">
+            {% for code, city, country in airports %}
+              <a class="airport" href="{{ url_for('index', code=code) }}">
+                <strong>{{ city }}</strong>
+                <span>{{ country }}</span>
+                <b>{{ code }}</b>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span class="brand">{{ logo() }} <span>METAR Reader</span></span>
+      <p>Weather data from <a href="https://aviationweather.gov/" rel="noopener">aviationweather.gov</a>.
+         For general information only. Not for flight planning.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{% from "_icons.html" import icon, weather_icon %}
+<article class="report container">
+  <section class="current {{ report.condition }} {% if night %}night{% endif %}">
+    <div class="current-head">
+      <div>
+        <h1>{{ observation.name or observation.code }}</h1>
+        <p><span class="badge">{{ observation.code }}</span>
+          {% if age %}Observed {{ age.ago }} · {{ age.utc }}{% endif %}</p>
+      </div>
+      {% if age %}
+        <span class="status {% if age.stale %}old{% endif %}">{{ "Outdated" if age.stale else "Latest report" }}</span>
+      {% endif %}
+    </div>
+
+    <div class="current-body">
+      {{ weather_icon(report.condition, night) }}
+      {% if report.temperature_c is not none %}
+        <p class="temp"><strong>{{ report.temperature_c }}°C</strong></p>
+      {% endif %}
+      <p class="headline">{{ report.headline }}</p>
+    </div>
+
+    <p class="summary">{{ report.summary }}</p>
+  </section>
+
+  {% if assumed_us %}
+    <p class="alert info">We read “{{ query|upper }}” as the US airport {{ observation.code }}.</p>
+  {% endif %}
+  {% if age and age.stale %}
+    <p class="alert warning">This report is old and may not match the weather right now.</p>
+  {% endif %}
+
+  {# Temperature is already shown large above, so it gets no tile. #}
+  {% set tiles = report.details|rejectattr("0", "equalto", "Temperature")|list %}
+  {% if tiles %}
+    <h2 class="sr-only">Conditions in detail</h2>
+    <dl class="tiles">
+      {% for wanted in ["Wind", "Visibility", "Dew point", "Air pressure", "Weather", "Sky", "Runway visibility"] %}
+        {% for label, value in tiles if label == wanted %}
+          <div class="tile {% if label in ['Sky', 'Runway visibility'] %}wide{% endif %}">
+            <dt>{{ icon(label) }} {{ "Dew point & humidity" if label == "Dew point" else label }}</dt>
+            <dd>
+              {% if label == "Wind" and report.wind_degrees is not none %}
+                <svg class="compass" viewBox="0 0 64 64" role="img" aria-label="Compass showing wind direction">
+                  <circle cx="32" cy="32" r="30"/>
+                  <text x="32" y="13">N</text>
+                  <g transform="rotate({{ (report.wind_degrees + 180) % 360 }} 32 32)">
+                    <path d="M32 46V22M25 28l7-9 7 9"/>
+                  </g>
+                </svg>
+              {% endif %}
+              {% if label in ["Sky", "Runway visibility"] %}
+                <ul>{% for line in value.split("; ") %}<li>{{ line }}</li>{% endfor %}</ul>
+              {% else %}
+                <span>{{ value }}</span>
+              {% endif %}
+            </dd>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </dl>
+  {% endif %}
+
+  {% if report.outlook or report.notes %}
+    <div class="panels">
+      {% if report.outlook %}
+        <section class="panel">
+          <h2>Next couple of hours</h2>
+          <ul>{% for line in report.outlook %}<li>{{ line }}</li>{% endfor %}</ul>
+        </section>
+      {% endif %}
+      {% if report.notes %}
+        <section class="panel">
+          <h2>Notes</h2>
+          <ul>{% for note in report.notes %}<li>{{ note }}</li>{% endfor %}</ul>
+        </section>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <details class="panel raw">
+    <summary>Show the original METAR</summary>
+    <pre>{{ report.raw }}</pre>
+    {% if report.undecoded %}
+      <p>Parts we could not translate: {{ report.undecoded|join(" ") }}</p>
+    {% endif %}
+  </details>
+</article>
