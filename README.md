@@ -118,7 +118,14 @@ Each report has its own address, so you can bookmark it:
   of mercury.
 - The **original METAR** is available at the bottom of each report.
 
-## Running the tests
+## Testing
+
+The project uses [pytest](https://docs.pytest.org/). The tests do not need an
+internet connection: they replace the weather service with **mock METAR
+readings**, so results never depend on the real weather or on aviationweather.gov
+being available.
+
+### Running the tests
 
 With the virtual environment activated:
 
@@ -126,7 +133,88 @@ With the virtual environment activated:
 python -m pytest
 ```
 
-The tests do not need an internet connection.
+A successful run ends with a line such as `190 passed in 1.3s`. The exact count
+changes as tests are added.
+
+| Goal | Command |
+|------|---------|
+| Run one file | `python -m pytest tests/test_app.py` |
+| Run one test | `python -m pytest "tests/test_app.py::test_describe_age"` |
+| Run tests whose name contains a word | `python -m pytest -k thunderstorm` |
+| List every test as it runs | `python -m pytest -v` |
+| Stop at the first failure | `python -m pytest -x` |
+
+### What is tested
+
+| Test file | Tests | What it covers |
+|-----------|-------|----------------|
+| `tests/test_app.py` | 86 | The web app: mock readings through to the page, report age, code handling, error pages, escaping of unsafe text, routes and port setting |
+| `tests/test_weather_service.py` | 22 | Code validation and downloading reports, including service failures |
+| `tests/test_decoder.py` | 57 | The rules for translating each part of a METAR |
+| `tests/test_ui.py` | 25 | Weather icons, wind direction and day or night |
+
+The counts were correct when this was written and will change over time.
+
+### How the app tests work
+
+`tests/test_app.py` fakes only one thing: `fetch_metar`, the point where the app
+asks the outside world for a report. Everything after that is real: code
+validation, the METAR decoder, the page templates and error handling. A mock
+METAR therefore has to come out as the right words on the page.
+
+The mock readings live in a table called `SCENARIOS`. Each entry is a METAR and
+what it should be turned into:
+
+```python
+pytest.param(
+    "KSEA 020053Z 00000KT 10SM FEW250 12/08 A3010",
+    dict(headline="Mostly clear",
+         summary="Mostly clear, 12°C, calm winds.",
+         condition="partly", temperature=12, wind_degrees=None,
+         details={"Wind": "Calm"}),
+    id="calm-wind"),
+```
+
+Each scenario is checked three ways: the decoded report is correct, the
+words appear on the page, and only metric units are shown. The readings
+currently cover clear, rainy, stormy, snowy, foggy, hazy, windy, calm and
+no-data conditions, plus reports in knots, metres per second and hPa.
+
+To add a case, add an entry to `SCENARIOS` and run the tests. Work out the
+expected values from the METAR rules, not by copying what the app prints, or the
+test will only confirm the app's mistakes.
+
+### Checking test coverage
+
+Coverage shows which lines the tests run. It is optional, so it is not in
+`requirements.txt`:
+
+```bash
+python -m pip install pytest-cov
+python -m pytest --cov=app --cov=weather_service --cov=metar_decoder --cov=daylight --cov-branch --cov-report=term-missing
+```
+
+| File | Coverage when last measured |
+|------|-----------------------------|
+| `app.py` | 100% |
+| `weather_service.py` | 100% |
+| `metar_decoder.py` | 92% |
+| `daylight.py` | 90% |
+
+Coverage only shows that a line ran, not that its result was checked. To test
+the tests, the app code was deliberately broken in 12 ways and the suite caught
+all of them.
+
+### What the tests do not cover
+
+- **The live service.** No test contacts aviationweather.gov. If the service
+  changes its format, the tests keep passing, but the app can fail. Check by
+  searching for an airport in the running app.
+- **Some unusual readings** in `metar_decoder.py`: wind shear for a single
+  runway, visibility given by direction or in kilometres, `NSW` (no
+  significant weather), and clouds with no height.
+- **Looks.** Appearance in different browsers is checked by hand.
+- **Windows and Linux.** The tests were run on macOS only.
 
 ## Project structure
 
@@ -139,6 +227,7 @@ The tests do not need an internet connection.
 ├── templates/           Page layout, report layout and icons
 ├── static/              Stylesheet and browser tab icon
 ├── tests/               Automated tests
+├── pytest.ini           Test settings
 ├── requirements.txt     Python dependencies
 └── tracker.md           Development log
 ```

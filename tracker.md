@@ -22,6 +22,7 @@ First version complete (redesigned interface, metric units) and published to
 | 11 | Git repository and initial commit | Done |
 | 12 | Comments in `app.py` and README for GitHub | Done |
 | 13 | Publish to GitHub (`METAR_WEB_APP`) | Done |
+| 14 | Unit tests for `app.py` using mock METAR readings | Done |
 
 ## Log
 
@@ -67,6 +68,28 @@ First version complete (redesigned interface, metric units) and published to
 - Created the `METAR_WEB_APP` repository on GitHub and pushed `main`.
 - Removed co-author lines from the commit messages and force-pushed `main`.
   File contents were unchanged.
+
+### 2026-12-02
+- Wrote unit tests for `app.py` (`tests/test_app.py`). The weather service is
+  replaced by a fake returning mock METAR readings; the real decoder and
+  templates are used, so each reading is checked from raw text to the page.
+  - 10 mock readings (clear night, rain, thunderstorm, snow and fog, gale,
+    calm, haze, metres per second, hPa, missing data), each checked for
+    headline, summary, icon type, temperature, wind, details and notes.
+  - Also covered: report age and out-of-date flag, the day or night
+    check, code cleanup, invalid codes, service errors, escaping of unsafe text,
+    the port setting and the routes.
+- Moved the weather service tests to `tests/test_weather_service.py` and
+  added `pytest.ini` so a plain `pytest` also works.
+- Result: 190 tests pass. `app.py` is 100% covered (lines and branches).
+- Checked the tests by breaking `app.py` on purpose in a scratch copy. 11 of
+  12 deliberate bugs were caught at first; the miss (spaces around the typed
+  code) led to a new test, and all 12 are now caught.
+- Expanded the README testing section: how to run all, one or some tests, what
+  each test file covers, how the mock readings work and how to add one,
+  how to measure coverage, and what the tests do not cover. Every command
+  in it was run first to confirm it works.
+- Committed and pushed the new tests, `pytest.ini` and README changes.
 - Open: choose a license.
 
 ## Decisions
